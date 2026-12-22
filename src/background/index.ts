@@ -67,7 +67,8 @@ const MIN_ALTERNATIVE = 0.3;
 const MAX_CANDIDATES = 5;
 
 function cacheKey(r: ParsedReference): string {
-  return (r.doi ?? r.arxivId ?? (r.title ? `t:${r.title.toLowerCase()}` : `raw:${r.raw}`)).slice(0, 500);
+  // Different papers can share a title, and ranking uses the full citation.
+  return r.doi ?? r.arxivId ?? `raw:${r.raw}`;
 }
 
 type SourceResult = PaperCandidate | PaperCandidate[] | null;
