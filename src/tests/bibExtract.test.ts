@@ -65,6 +65,14 @@ describe("columnSeparatorByCoverage", () => {
 });
 
 describe("extractTextFromItems", () => {
+  it("reads the right column when the citation destination is just left of the gutter", () => {
+    // Layout of cite.li2024convex in arXiv:2412.11773, p. 9.
+    const page = twoColumnPage(filler(30, "L"), filler(30, "R"));
+    page.push({ x: 270, y: 206, w: 19, str: ", pp." });
+    page.push({ x: 307.44, y: 206, w: 220, str: "Li et al. 2024. Convex optimization." });
+    expect(extractTextFromItems(page, 215.159, H, 287.515, W)).toBe("Li et al. 2024. Convex optimization.");
+  });
+
   it("continues an unfinished entry from the bottom of the left column into the right column", () => {
     const left = [...filler(30, "L"), "Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie", "  Subbiah, Jared Kaplan, Prafulla Dhariwal, Amanda"];
     const right = ["  Askell, and Dario Amodei. 2020. Language models are", "  few-shot learners. In NeurIPS.", "Next Author. 2021. Another paper.", ...filler(30, "R")];

@@ -152,18 +152,13 @@ export function extractTextFromItems(
   // (e.g. a left-col journal name and a right-col [N] marker within 3 pts of Y) are
   // never grouped into the same line band.
   //
-  // Both columns: use `left - COL_MARGIN` as the lower-X bound. This excludes
-  // items significantly to the left of the destination (e.g. ACL-style line numbers
-  // at x≈12 on the left margin when the left-column text starts at x≈70).
-  // For the RIGHT column the lower bound also excludes opposite-column content.
+  // Some PDFs place a right-column destination about 20 pt before the text,
+  // across the gutter. Keep the text itself on its own side of the gutter.
   const COL_MARGIN = 20;
+  const inLeftColumn = sep !== null && left !== null && left + COL_MARGIN < sep;
   const colItems =
     sep !== null && left !== null
-      ? items.filter((i) =>
-          left < sep
-            ? i.x >= left - COL_MARGIN && i.x < sep   // left col: clamp both sides
-            : i.x >= left - COL_MARGIN,                // right col: only lower bound needed
-        )
+      ? items.filter((i) => i.x >= left - COL_MARGIN && (inLeftColumn ? i.x < sep : i.x >= sep))
       : items;
 
   // Y filter: keep only items at or below the destination top.
@@ -239,7 +234,7 @@ export function extractTextFromItems(
   // entries end with a period): continue with the hanging-indented lines at the top of
   // the right column. A non-indented line there starts the next entry, so we stop.
   const last = collected[collected.length - 1] ?? "";
-  if (ended === "column" && collected.length > 0 && !/[.]\s*$/.test(last) && sep !== null && left !== null && left < sep) {
+  if (ended === "column" && collected.length > 0 && !/[.]\s*$/.test(last) && inLeftColumn) {
     let right = assembleLines(items.filter((i) => i.x >= sep)).filter(
       (l) => l.y < pageHeight * 0.94 && l.str.trim().length > 0, // skip running header
     );
